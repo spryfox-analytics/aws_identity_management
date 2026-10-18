@@ -14,8 +14,8 @@ The repository root holds no Terraform code. The two submodules are used directl
 | `modules/assignments` | project (or customer) | assigns them to the groups `<prefix> Viewers`, `<prefix> Developers` and `<prefix> Administrators` |
 
 ```
-source = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/permission_sets?ref=v2.2.0"
-source = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/assignments?ref=v2.2.0"
+source = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/permission_sets?ref=v2.3.0"
+source = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/assignments?ref=v2.3.0"
 ```
 
 Both need Terraform 1.5 or newer and the AWS provider 5.0 or newer.
@@ -54,6 +54,9 @@ and debug a running system:
 - Step Functions `Describe*`, `List*`, `GetExecutionHistory`
 - ECS `Describe*`, `List*`
 - EventBridge `Describe*`, `List*` and EventBridge Scheduler `Get*`, `List*`
+- Lambda `InvokeFunction` on functions tagged `CloudWatchCustomWidget = true`: CloudWatch custom
+  widgets run their function with the credentials of the viewer of the dashboard. Tag only
+  functions that read.
 
 Some of these show values that are not meant as data but can contain it: environment variables of
 Lambda functions and ECS task definitions, and the input and output of Step Functions executions.
@@ -94,7 +97,7 @@ Once per Identity Center instance, usually in the management account of the cust
 
 ```hcl
 module "permission_sets" {
-  source                      = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/permission_sets?ref=v2.2.0"
+  source                      = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/permission_sets?ref=v2.3.0"
   development_account_numbers = ["222222222222"]
   pipeline_account_numbers    = ["333333333333"]
   # optional
@@ -116,7 +119,7 @@ Per project (or once for the customer with the customer's groups), after the per
 
 ```hcl
 module "project_permissions" {
-  source                     = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/assignments?ref=v2.2.0"
+  source                     = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/assignments?ref=v2.3.0"
   group_prefix               = "Spryfox Skillmoor"
   viewers_account_numbers    = ["222222222222", "333333333333", "444444444444"]
   developers_account_numbers = ["222222222222", "333333333333", "444444444444"]
@@ -162,6 +165,9 @@ has no counterpart. Accounts that still need it keep a v1 block or get their own
 
 ## Changes
 
+- **v2.3.0**: operational read may invoke Lambda functions tagged `CloudWatchCustomWidget = true`,
+  so `Viewer` and `Developer` can see CloudWatch dashboards with custom widgets. Untagged functions
+  stay closed.
 - **v2.2.0**: operational read includes costs and budgets (Cost Explorer, Budgets, Billing, Free
   Tier, Cost Optimization Hub), read only. In member accounts the billing console additionally
   needs "IAM user and role access to billing information" activated in the account settings.

@@ -122,6 +122,20 @@ data "aws_iam_policy_document" "operational_read" {
       "arn:aws:apigateway:*::/apikeys/*",
     ]
   }
+
+  # CloudWatch custom widgets run their Lambda function with the credentials of the viewer of the
+  # dashboard. Only functions tagged as such a widget; they must only read.
+  statement {
+    sid       = "CloudWatchCustomWidgetsInvoke"
+    effect    = "Allow"
+    actions   = ["lambda:InvokeFunction"]
+    resources = ["*"]
+    condition {
+      test     = "StringEquals"
+      variable = "aws:ResourceTag/CloudWatchCustomWidget"
+      values   = ["true"]
+    }
+  }
 }
 
 data "aws_iam_policy_document" "developer" {
