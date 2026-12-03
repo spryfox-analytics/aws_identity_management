@@ -16,7 +16,7 @@ variable "developers_account_numbers" {
 }
 
 variable "administrators_account_numbers" {
-  description = "Accounts to which the group '<group_prefix> Administrators' gets Administrator. Keep the group small; its members are usually also in Developers."
+  description = "Accounts to which the group '<group_prefix> Administrators' gets Viewer, AgentViewer and Administrator. Keep the group small; its members are usually also in Developers."
   type        = list(string)
   default     = []
 }

@@ -8,9 +8,11 @@ locals {
   identity_store_id = tolist(data.aws_ssoadmin_instances.this.identity_store_ids)[0]
 
   roles_by_group = {
-    Viewers        = ["Viewer", "AgentViewer"]
-    Developers     = ["Viewer", "AgentViewer", "Developer", "AgentDeveloper"]
-    Administrators = ["Administrator"]
+    Viewers    = ["Viewer", "AgentViewer"]
+    Developers = ["Viewer", "AgentViewer", "Developer", "AgentDeveloper"]
+    # Administrators also read with Viewer, so that reading does not need the full rights of
+    # Administrator, and their agents read with AgentViewer.
+    Administrators = ["Viewer", "AgentViewer", "Administrator"]
   }
 
   account_numbers_by_group = {

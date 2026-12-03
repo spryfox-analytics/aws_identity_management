@@ -14,8 +14,8 @@ The repository root holds no Terraform code. The two submodules are used directl
 | `modules/assignments` | project (or customer) | assigns them to the groups `<prefix> Viewers`, `<prefix> Developers` and `<prefix> Administrators` |
 
 ```
-source = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/permission_sets?ref=v2.3.0"
-source = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/assignments?ref=v2.3.0"
+source = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/permission_sets?ref=v2.4.0"
+source = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/assignments?ref=v2.4.0"
 ```
 
 Both need Terraform 1.5 or newer and the AWS provider 5.0 or newer.
@@ -97,7 +97,7 @@ Once per Identity Center instance, usually in the management account of the cust
 
 ```hcl
 module "permission_sets" {
-  source                      = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/permission_sets?ref=v2.3.0"
+  source                      = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/permission_sets?ref=v2.4.0"
   development_account_numbers = ["222222222222"]
   pipeline_account_numbers    = ["333333333333"]
   # optional
@@ -119,7 +119,7 @@ Per project (or once for the customer with the customer's groups), after the per
 
 ```hcl
 module "project_permissions" {
-  source                     = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/assignments?ref=v2.3.0"
+  source                     = "git::https://github.com/spryfox-analytics/aws_identity_management.git//modules/assignments?ref=v2.4.0"
   group_prefix               = "Spryfox Skillmoor"
   viewers_account_numbers    = ["222222222222", "333333333333", "444444444444"]
   developers_account_numbers = ["222222222222", "333333333333", "444444444444"]
@@ -132,6 +132,7 @@ module "project_permissions" {
 |---|---|
 | `<group_prefix> Viewers` | `Viewer`, `AgentViewer` |
 | `<group_prefix> Developers` | `Viewer`, `AgentViewer`, `Developer`, `AgentDeveloper` |
+| `<group_prefix> Administrators` | `Viewer`, `AgentViewer`, `Administrator` |
 
 The module looks the permission sets up by name (`aws_ssoadmin_permission_set`) and the groups by
 display name (`aws_identitystore_group`), each only when an assignment needs it. Both must exist
@@ -165,6 +166,13 @@ has no counterpart. Accounts that still need it keep a v1 block or get their own
 
 ## Changes
 
+- **v2.4.0**: the group `<prefix> Administrators` also gets `Viewer` and `AgentViewer` in its
+  accounts. Reading no longer needs the full rights of `Administrator`, and agents of
+  administrators read with `AgentViewer`. Stacks that assigned `Viewer` to the Administrators
+  group themselves move that assignment into the module with a `moved` block from their own
+  `aws_ssoadmin_account_assignment` to
+  `module.<assignments>.aws_ssoadmin_account_assignment.this["Administrators/<account>/Viewer"]`;
+  without it the apply fails because the assignment already exists.
 - **v2.3.0**: operational read may invoke Lambda functions tagged `CloudWatchCustomWidget = true`,
   so `Viewer` and `Developer` can see CloudWatch dashboards with custom widgets. Untagged functions
   stay closed.
